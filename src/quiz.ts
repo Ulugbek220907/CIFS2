@@ -10,6 +10,8 @@ import {
   level4Subjects,
   level5Subjects,
   getSubjectLevel,
+  isLinkSubject,
+  linkSubjects,
   passPercent,
   quizLength,
   subjectShortName,
@@ -26,6 +28,7 @@ import { scrollToTop } from './smoothScroll';
 import { ACS_SUBJECT, isAcsKind, isAcsPosition, type AcsKind } from './acsModel';
 import { initAcs, getAcsItem, syncAcsFromRemote } from './acs';
 import { mountAcsDetail, renderAcsDetail, renderAcsItemList } from './acsView';
+import { getSubjectLink, initSubjectLinks, syncSubjectLinksFromRemote } from './subjectLinks';
 import type { AnswerReview, MockExam, Question, ResultRow, Subject, Theme } from './types';
 
 export type QuizLevel = 'CIFS' | 'Level 4' | 'Level 5';
@@ -365,6 +368,7 @@ export class QuizApp {
     initMockExams();
     initThemeNotes();
     initAcs();
+    initSubjectLinks();
     document.body.classList.remove('quiz-fullscreen');
     this.root.addEventListener('click', this.handleClick);
     this.root.addEventListener('submit', this.handleSubmit);
@@ -384,6 +388,7 @@ export class QuizApp {
       syncMockExamsFromRemote().catch(() => false),
       syncThemeNotesFromRemote().catch(() => false),
       syncAcsFromRemote().catch(() => 'failed' as const),
+      syncSubjectLinksFromRemote().catch(() => false),
     ]).then(() => {
       if (this.state.phase !== 'setup') return;
       // An open Academic Communication Skills item holds a playing recording and a notepad being typed in: only
@@ -534,6 +539,38 @@ export class QuizApp {
     this.disposeAcs = mountAcsDetail(this.root, acsKind, acsPosition);
   }
 
+  /** A subject without quizzes: one button that opens its Notion page in a new tab. */
+  private renderLinkSubject(subject: Subject): string {
+    const label = linkSubjects[subject] ?? 'Open';
+    const url = getSubjectLink(subject);
+    const icon =
+      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h8M8 11h6"/></svg>';
+    const button = url
+      ? `<a class="link-subject-card" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+          <span class="link-subject-icon">${icon}</span>
+          <span class="link-subject-text">
+            <span class="link-subject-title">${escapeHtml(label)}</span>
+            <span class="link-subject-sub">Opens in Notion</span>
+          </span>
+          <span class="link-subject-arrow" aria-hidden="true">↗</span>
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>`
+      : `<div class="link-subject-card is-soon" aria-disabled="true">
+          <span class="link-subject-icon">${icon}</span>
+          <span class="link-subject-text">
+            <span class="link-subject-title">${escapeHtml(label)}</span>
+            <span class="link-subject-sub">Coming soon</span>
+          </span>
+        </div>`;
+    return `
+      <section class="acs-step">
+        <button class="back-link" type="button" data-action="back-subjects">← Choose Another Subject</button>
+        <div class="selected-subject-header" id="active-subject-title">${escapeHtml(subject)}</div>
+        ${button}
+      </section>
+    `;
+  }
+
   private renderAcs(): string {
     const { acsKind, acsPosition } = this.state;
     const kind: AcsKind = acsKind ?? 'listening';
@@ -541,6 +578,9 @@ export class QuizApp {
   }
 
   private renderSetup(): string {
+    if (isLinkSubject(this.state.selectedSubject)) {
+      return `<section class="quiz-flow">${this.renderLinkSubject(this.state.selectedSubject as Subject)}</section>`;
+    }
     if (this.state.selectedSubject === ACS_SUBJECT) {
       return `<section class="quiz-flow">${this.renderAcs()}</section>`;
     }

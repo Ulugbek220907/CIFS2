@@ -12,7 +12,10 @@ export type Level4Subject =
   | 'Contemporary Issues in Global Economy'
   | 'Financial Accounting'
   | 'Fundamentals of Statistics'
-  | 'Essentials of Economics';
+  | 'Essentials of Economics'
+  | 'Introduction to International Relations'
+  | 'Introduction to Civil Law and Legal Systems'
+  | 'Law and Contemporary Social Issues';
 
 export type Level5Subject = 'Econometrics' | 'Management Accounting' | 'Intermediate Microeconomics';
 
