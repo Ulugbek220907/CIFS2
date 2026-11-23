@@ -2062,3 +2062,85 @@ select,
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Subjects whose page is a single Notion button
+   ========================================================================== */
+.link-subject-card {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+  padding: 1.25rem 1.35rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  color: var(--text-dark);
+  text-align: left;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+a.link-subject-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 0 var(--border), 0 14px 22px -14px rgba(67, 56, 202, 0.5);
+}
+
+a.link-subject-card:focus-visible {
+  outline: 3px solid rgba(79, 70, 229, 0.4);
+  outline-offset: 2px;
+}
+
+.link-subject-card.is-soon {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.link-subject-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 1rem;
+  background: var(--primary-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-clay);
+}
+
+.link-subject-card.is-soon .link-subject-icon {
+  background: #94a3b8;
+  box-shadow: none;
+}
+
+.link-subject-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.link-subject-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.link-subject-sub {
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.link-subject-arrow {
+  color: var(--primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-subject-card {
+    transition: none;
+  }
+}

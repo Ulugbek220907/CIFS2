@@ -10,6 +10,7 @@ import {
   getSubjectOutline,
   getSubjectAliases,
   getSubjectThemes,
+  isLinkSubject,
   resolveTheme,
   subjects,
   themes,
@@ -17,6 +18,7 @@ import {
 import { initThemeTitles, loadThemeTitlesForAdmin, setAllCustomThemeTitles } from '../themeTitles';
 import { initThemeNotes, loadThemeNotes, setAllThemeNotes } from '../themeNotes';
 import { openAcsManager } from './acsManager';
+import { openLinksManager } from './linksManager';
 import {
   analyticsSince,
   computeAnalyticsFunnel,
@@ -77,7 +79,7 @@ const ANALYTICS_PAGE_SIZE = 1000;
 /** Safety cap on how many pages the fallback reads (100,000 events). */
 const ANALYTICS_MAX_PAGES = 100;
 /** The subjects an admin can add questions and themes to (ACS has its own listening/argument pages instead). */
-const quizSubjects = subjects.filter((subject) => subject !== ACS_SUBJECT);
+const quizSubjects = subjects.filter((subject) => subject !== ACS_SUBJECT && !isLinkSubject(subject));
 const EMPTY_KPIS: AnalyticsKpis = {
   totalVisitors: 0,
   totalVisits: 0,
@@ -1200,6 +1202,10 @@ export function bootAdmin(root: HTMLElement): void {
               <button class="admin-action" type="button" data-action="open-acs-manager" title="Edit the Listening Preparation page of Academic Communication Skills: names, audio and arguments">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
                 <span>ACS content</span>
+              </button>
+              <button class="admin-action" type="button" data-action="open-links-manager" title="Notion links of the subjects that have no quizzes">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>Subject links</span>
               </button>
               <button class="admin-action" type="button" data-action="open-theme-manager" title="Manage custom names for themes">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -2406,6 +2412,11 @@ export function bootAdmin(root: HTMLElement): void {
 
     if (action.dataset.action === 'retry-questions') {
       void loadQuestionsPage(state.questions.length > 0 ? 'more' : 'reset', true);
+      return;
+    }
+
+    if (action.dataset.action === 'open-links-manager') {
+      openLinksManager((message, type) => showToast(message, type));
       return;
     }
 
