@@ -27,7 +27,6 @@ test('Abbreviation mapping in subjectShortName', async () => {
 
   assert.equal(subjectShortName('Quantitative Methods'), 'QM');
   assert.equal(subjectShortName('Academic Communication Skills'), 'ACS');
-  assert.equal(subjectShortName('Professional Skills & Employability'), 'PSE');
   assert.equal(subjectShortName('Critical Thinking & Citizenship'), 'CTC');
   assert.equal(subjectShortName('Introduction to Business and Economics'), 'IBE');
   assert.equal(subjectShortName('Foundations of Economics'), 'IBE');
@@ -73,7 +72,7 @@ test('Subject theme counts and options in getSubjectThemes & resolveTheme', asyn
   const { getSubjectThemes, resolveTheme, subjects } = await import('../src/constants.ts');
 
   // Verify all 12 subjects have all 12 themes
-  assert.equal(subjects.length, 18, 'Total 18 subjects (6 CIFS + 9 Level 4 + 3 Level 5)');
+  assert.equal(subjects.length, 14, 'Total 14 subjects (5 CIFS + 6 Level 4 + 3 Level 5)');
   for (const subject of subjects) {
     const subjectThemes = getSubjectThemes(subject);
     assert.equal(subjectThemes.length, 12, `${subject} must have 12 themes`);
@@ -912,9 +911,7 @@ test('Ornament strips frame the page top and bottom and use the bundled SVG tile
 });
 
 test('Migration 0013 adds Intermediate Microeconomics and keeps every earlier subject in all four checks', async () => {
-  const { subjects: all, isLinkSubject } = await import('../src/constants.ts');
-  // Subjects that are only a Notion button have no questions or results, so the database lists do not need them.
-  const subjects = all.filter((subject) => !isLinkSubject(subject));
+  const { subjects } = await import('../src/constants.ts');
   const sql = fs.readFileSync('supabase/migrations/0013_intermediate_microeconomics.sql', 'utf8');
   for (const table of ['questions', 'results', 'site_analytics', 'mock_exams']) {
     assert.match(sql, new RegExp(`alter table public\\.${table} add constraint ${table}_subject_check`), `${table} updated`);
@@ -1246,29 +1243,20 @@ test('Smooth scrolling: mouse and trackpad only, with a watchdog and a kill swit
   assert.doesNotMatch(css, /content-visibility/, 'no layout tricks that fight smooth scrolling');
 });
 
-test('Level 4: three Notion-button subjects with their labels', async () => {
-  const { level4Subjects, linkSubjects, isLinkSubject, subjectShortName, getSubjectLevel } = await import('../src/constants.ts');
-  const expected = {
-    'Introduction to International Relations': ['IIR', 'Coursework Report Prep'],
-    'Introduction to Civil Law and Legal Systems': ['ICLLS', 'Presentation'],
-    'Law and Contemporary Social Issues': ['LCSI', 'Literature Review'],
-  };
-  for (const [subject, [abbr, label]] of Object.entries(expected)) {
-    assert.ok(level4Subjects.includes(subject), subject);
-    assert.equal(getSubjectLevel(subject), 'Level 4');
-    assert.equal(subjectShortName(subject), abbr);
-    assert.equal(linkSubjects[subject], label);
-    assert.equal(isLinkSubject(subject), true);
+test('Removed subjects are gone everywhere a student or admin could meet them', async () => {
+  const { cifsSubjects, level4Subjects, subjects } = await import('../src/constants.ts');
+  const removed = [
+    'Professional Skills & Employability',
+    'Introduction to International Relations',
+    'Introduction to Civil Law and Legal Systems',
+    'Law and Contemporary Social Issues',
+  ];
+  const files = ['src/constants.ts', 'src/types.ts', 'src/quiz.ts', 'src/admin/index.ts', 'supabase/sample-questions.json'];
+  for (const name of removed) {
+    assert.ok(!subjects.includes(name), name);
+    for (const file of files) assert.ok(!fs.readFileSync(file, 'utf8').includes(name), `${file} still mentions ${name}`);
   }
-  assert.equal(isLinkSubject('Math for Eco'), false, 'quiz subjects are unchanged');
-  assert.equal(level4Subjects.length, 9);
-});
-
-test('Migration 0017: subject links readable by anyone, writable by admins, https only', () => {
-  const sql = fs.readFileSync('supabase/migrations/0017_subject_links.sql', 'utf8');
-  assert.match(sql, /create table if not exists public\.subject_links/i);
-  assert.match(sql, /url ~ '\^https:\/\/\[\^\[:space:\]\]\+\$'/);
-  assert.match(sql, /enable row level security/i);
-  assert.match(sql, /for select using \(true\)/i);
-  for (const cmd of ['insert', 'update', 'delete']) assert.match(sql, new RegExp(`for ${cmd}[^;]*is_admin\\(\\)`, 'i'), cmd);
+  assert.equal(cifsSubjects.length, 5);
+  assert.equal(level4Subjects.length, 6);
+  assert.ok(cifsSubjects.includes('Academic Communication Skills'), 'ACS stays');
 });
