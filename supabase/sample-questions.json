@@ -17,14 +17,6 @@
       "explanation": "Formal communication uses polite and professional wording."
     },
     {
-      "subject": "Professional Skills & Employability",
-      "theme": "Theme 3",
-      "question_text": "Which is a strong teamwork skill?",
-      "options": ["Interrupting others", "Ignoring deadlines", "Active listening", "Avoiding responsibility"],
-      "correct_index": 2,
-      "explanation": "Active listening helps teams understand each other clearly."
-    },
-    {
       "subject": "Critical Thinking & Citizenship",
       "theme": "Theme 4",
       "question_text": "What is the best first step when evaluating a claim?",

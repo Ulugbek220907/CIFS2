@@ -3,7 +3,6 @@ import type { MockExam, Subject, Theme } from './types';
 export const cifsSubjects: Subject[] = [
   'Quantitative Methods',
   'Academic Communication Skills',
-  'Professional Skills & Employability',
   'Critical Thinking & Citizenship',
   'Introduction to Business and Economics',
   'Understanding Finance',
@@ -16,24 +15,7 @@ export const level4Subjects: Subject[] = [
   'Financial Accounting',
   'Fundamentals of Statistics',
   'Essentials of Economics',
-  'Introduction to International Relations',
-  'Introduction to Civil Law and Legal Systems',
-  'Law and Contemporary Social Issues',
 ];
-
-/**
- * Subjects without quizzes: their page is one button that opens a Notion page (the link is set in the admin panel).
- * The value is the button's label.
- */
-export const linkSubjects: Partial<Record<Subject, string>> = {
-  'Introduction to International Relations': 'Coursework Report Prep',
-  'Introduction to Civil Law and Legal Systems': 'Presentation',
-  'Law and Contemporary Social Issues': 'Literature Review',
-};
-
-export function isLinkSubject(subject: Subject | null | undefined): boolean {
-  return Boolean(subject && linkSubjects[subject]);
-}
 
 export const level5Subjects: Subject[] = ['Econometrics', 'Management Accounting', 'Intermediate Microeconomics'];
 
@@ -77,8 +59,6 @@ export function subjectShortName(subject: Subject): string {
       return 'QM';
     case 'Academic Communication Skills':
       return 'ACS';
-    case 'Professional Skills & Employability':
-      return 'PSE';
     case 'Critical Thinking & Citizenship':
       return 'CTC';
     case 'Introduction to Business and Economics':
@@ -98,12 +78,6 @@ export function subjectShortName(subject: Subject): string {
       return 'FoS';
     case 'Essentials of Economics':
       return 'EoE';
-    case 'Introduction to International Relations':
-      return 'IIR';
-    case 'Introduction to Civil Law and Legal Systems':
-      return 'ICLLS';
-    case 'Law and Contemporary Social Issues':
-      return 'LCSI';
     case 'Econometrics':
       return 'EM';
     case 'Management Accounting':
